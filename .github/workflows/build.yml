@@ -1,5 +1,10 @@
 name: Build firmware
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: [board/**, .github/workflows/build.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +31,15 @@ jobs:
           name: doctor-robot
           path: doctor-robot.bin
           if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: doctor-robot
+      - run: |
+          cp doctor-robot.bin doctor-robot-v2.bin
+          gh release create v2 doctor-robot-v2.bin --repo "$GITHUB_REPOSITORY" --title "Doctor robot v2" --notes "Flash at 0x0"
+        env:
+          GH_TOKEN: ${{ github.token }}

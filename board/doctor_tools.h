@@ -35,6 +35,8 @@ public:
             PropertyList(), [this](const PropertyList&) -> ReturnValue { return HeartRate(); });
     }
 
+    i2c_master_bus_handle_t bus() const { return bus_; }
+
 private:
     i2c_master_bus_handle_t bus_ = nullptr;
     i2c_master_dev_handle_t heart_ = nullptr;

@@ -6,6 +6,7 @@
 #include "config.h"
 #include "mcp_server.h"
 #include "doctor_tools.h"
+#include "doctor_face.h"
 #include "led/single_led.h"
 #include "display/oled_display.h"
 
@@ -21,6 +22,7 @@ private:
     Button boot_button_;
     Button touch_button_;
     Button asr_button_;
+    DoctorFace face_;
 
     i2c_master_bus_handle_t display_i2c_bus_;
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
@@ -109,7 +111,7 @@ private:
                 return;
             }
             gpio_set_level(BUILTIN_LED_GPIO, 1);
-            app.ToggleChatState();
+            face_.OnButton();
         });
 
         asr_button_.OnClick([this]() {
@@ -130,6 +132,7 @@ private:
     // 物联网初始化，添加对 AI 可见设备
     void InitializeTools() {
         static DoctorTools doctor;
+        face_.Start(doctor.bus());
     }
 
 public:
