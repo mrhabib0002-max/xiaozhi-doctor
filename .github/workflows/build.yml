@@ -1,0 +1,28 @@
+name: Build firmware
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mine
+      - name: Build
+        shell: bash
+        run: |
+          git clone https://github.com/78/xiaozhi-esp32 src
+          cd src
+          git checkout c5d85bdd18ce835fa4e41147c4e57e9e396ceea4
+          cp ../mine/board/* main/boards/bread-compact-esp32/
+          # high version so the server does not replace this with stock firmware
+          sed -i 's/set(PROJECT_VER "[^"]*")/set(PROJECT_VER "99.0.0")/' CMakeLists.txt
+          . "$IDF_PATH/export.sh"
+          python scripts/build.py bread-compact-esp32 --name bread-compact-esp32
+          cp build/merged-binary.bin ../doctor-robot.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doctor-robot
+          path: doctor-robot.bin
+          if-no-files-found: error
